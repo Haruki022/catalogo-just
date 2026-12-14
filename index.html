@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo Just — Buscador de Precios</title>
+  <style>
+    :root {
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1b2420;
+      --muted: #5c6b64;
+      --accent: #1e6f50;
+      --accent-soft: #e6f2ed;
+      --border: #dce4e0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="search"],
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="search"]:focus,
+    select:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #f0f4f2;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #eef2f0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .name {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 6px;
+    }
+
+    .meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+
+    .price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .add-btn {
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .cart-bar {
+      position: sticky;
+      bottom: 14px;
+      margin-top: 20px;
+      background: var(--text);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    }
+
+    .cart-bar.visible {
+      display: flex;
+    }
+
+    .cart-items {
+      font-size: 0.86rem;
+      opacity: 0.9;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>SwissJust — Buscador de Precios</h1>
+        <p>Sucursal Colombia · Vigencia 16 de julio de 2026</p>
+      </div>
+      <span class="badge" id="totalCountBadge">0 productos</span>
+    </header>
+
+    <section class="controls">
+      <div class="search-box">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Buscar por producto, código (ej. 3000, 1010) o tamaño (ej. 10 ml, 25 g)..."
+          autofocus
+        />
+      </div>
+      <select id="categorySelect" aria-label="Filtrar por categoría">
+        <option value="ALL">Todas las categorías</option>
+      </select>
+      <button id="clearBtn" class="btn" type="button">Limpiar</button>
+    </section>
+
+    <div class="summary">
+      <span id="resultSummary">Mostrando todos los productos</span>
+      <span>Escribe y presiona <strong>Esc</strong> para borrar</span>
+    </div>
+
+    <main id="catalogGrid" class="grid"></main>
+
+    <aside id="cartBar" class="cart-bar">
+      <div>
+        <div><strong>Cotización rápida:</strong> <span id="cartTotal">$ 0</span></div>
+        <div id="cartSummary" class="cart-items"></div>
+      </div>
+      <button id="clearCartBtn" class="btn" type="button">Vaciar selección</button>
+    </aside>
+  </div>
+
+  <script>
+    const PRODUCTOS = [
+      // Aromaterapia
+      { code: "1010", name: "Aceite Esencial de Lavanda", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1011", name: "Aceite Esencial de Limón", size: "10 ml", price: 107000, category: "Aromaterapia" },
+      { code: "1013", name: "Aceite Esencial de Naranja", size: "10 ml", price: 107000, category: "Aromaterapia" },
+      { code: "1014", name: "Aceite Esencial de Eucalipto", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1015", name: "Aceite Esencial de Neroli", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1016", name: "Aceite Esencial de Palmarosa", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1017", name: "Aceite Esencial de Romero", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1018", name: "Aceite Esencial de Jazmín", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1019", name: "Aceite Esencial de Manzanilla", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1020", name: "Aceite Esencial de Geranio", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1021", name: "Aceite Esencial de Bergamota", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1024", name: "Aromablends - Aceite Corporal", size: "120 ml", price: 99000, category: "Aromaterapia" },
+      { code: "1025", name: "Aromablends - Bruma Corporal", size: "200 ml", price: 66000, category: "Aromaterapia" },
+      { code: "1026", name: "Aromablends - Loción Cremosa Corporal", size: "200 ml", price: 74000, category: "Aromaterapia" },
+      { code: "1059", name: "Aceite Esencial de Litsea y Cubeba", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1066", name: "Gardenia Nights", size: "4 ml", price: 97000, category: "Aromaterapia" },
+      { code: "1052", name: "3 Mentas", size: "10 ml", price: 137000, category: "Aromaterapia" },
+      { code: "1062", name: "S.O.S Motivation", size: "4 ml", price: 97000, category: "Aromaterapia" },
+      { code: "1500", name: "Essential3", size: "3*5 ml", price: 248000, category: "Aromaterapia" },
+
+      // Bienestar emocional
+      { code: "1031", name: "Harmony +", size: "10 ml", price: 149000, category: "Bienestar emocional" },
+      { code: "2000", name: "Esencia para Baño de Sándalo", size: "50 ml", price: 166000, category: "Bienestar emocional" },
+      { code: "2001", name: "Esencia para Baño de Melisa", size: "50 ml", price: 166000, category: "Bienestar emocional" },
+      { code: "2102", name: "Espuma de Baño con Hipérico y Bergamota", size: "250 ml", price: 208000, category: "Bienestar emocional" },
+      { code: "2200", name: "Anti-Stress", size: "20 ml", price: 274000, category: "Bienestar emocional" },
+      { code: "2201", name: "Anti-Stress", size: "10 ml", price: 163000, category: "Bienestar emocional" },
+      { code: "2203", name: "Revitalizador Guduchi", size: "10 ml", price: 179000, category: "Bienestar emocional" },
+      { code: "4151", name: "Gel de Ducha de Lavanda", size: "150 g", price: 121000, category: "Bienestar emocional" },
+      { code: "4152", name: "Gel de Ducha Harmony +", size: "150 g", price: 121000, category: "Bienestar emocional" },
+      { code: "4153", name: "Gel de Ducha de Verbena y Lima", size: "150 g", price: 121000, category: "Bienestar emocional" },
+      { code: "4223", name: "Loción Corporal Harmony +", size: "150 g", price: 121000, category: "Bienestar emocional" },
+      { code: "4321", name: "Aromacare Vitality", size: "75 ml", price: 102000, category: "Bienestar emocional" },
+      { code: "4322", name: "Aromacare Relax", size: "75 ml", price: 102000, category: "Bienestar emocional" },
+
+      // Bienestar físico
+      { code: "3000", name: "Óleo 31", size: "20 ml", price: 163000, category: "Bienestar físico" },
+      { code: "3001", name: "Óleo 31", size: "50 ml", price: 266000, category: "Bienestar físico" },
+      { code: "3004", name: "Crema Herbal 31", size: "10 g", price: 89000, category: "Bienestar físico" },
+      { code: "3100", name: "Bálsamo - Loción Corporal con Árnica y Hamamelis", size: "290 ml", price: 172000, category: "Bienestar físico" },
+      { code: "3105", name: "Espuma de Baño con Flores de Heno de Montaña y Edelweiss", size: "250 ml", price: 208000, category: "Bienestar físico" },
+      { code: "3300", name: "Deo Intim - Gel para la Higiene Íntima", size: "250 ml", price: 176000, category: "Bienestar físico" },
+      { code: "3302", name: "Gel Herbal Corporal Intim - Gel de Soja", size: "30 g", price: 91000, category: "Bienestar físico" },
+      { code: "3403", name: "Esencia para Baño de Equinácea y Ginseng Siberiano", size: "50 ml", price: 166000, category: "Bienestar físico" },
+      { code: "3404", name: "Hand Gel - Gel para manos con Naranja y Flores de Tilo", size: "50 g", price: 53000, category: "Bienestar físico" },
+      { code: "3500", name: "Crema de Enebro", size: "96 g", price: 192000, category: "Bienestar físico" },
+      { code: "5554", name: "Crema de Enebro", size: "25 g", price: 64000, category: "Bienestar físico" },
+      { code: "3502", name: "Esencia para Baño de Enebro", size: "50 ml", price: 166000, category: "Bienestar físico" },
+      { code: "3504", name: "Crema San' Activ con Sales del Mar Muerto", size: "100 g", price: 173000, category: "Bienestar físico" },
+      { code: "3508", name: "Gel Cremoso de Consuelda", size: "60 g", price: 147000, category: "Bienestar físico" },
+      { code: "3510", name: "Gel Cremoso de Árnica", size: "60 g", price: 137000, category: "Bienestar físico" },
+      { code: "5561", name: "Gel Cremoso de Árnica", size: "25 g", price: 61000, category: "Bienestar físico" },
+      { code: "3600", name: "Eucasol - Spray de Eucalipto", size: "75 ml", price: 195000, category: "Bienestar físico" },
+      { code: "3602", name: "Crema de Tomillo", size: "96 g", price: 183000, category: "Bienestar físico" },
+      { code: "5558", name: "Crema de Tomillo", size: "25 g", price: 70000, category: "Bienestar físico" },
+      { code: "3604", name: "Esencia para Baño de Tomillo", size: "50 ml", price: 166000, category: "Bienestar físico" },
+
+      // Dermo-cosmético: Cabello
+      { code: "4003", name: "Shampoo San' Activ con Sales del Mar Muerto", size: "250 ml", price: 191000, category: "Cabello" },
+      { code: "4011", name: "Máscara Capilar con Arándanos y Castaño de Indias", size: "100 g", price: 137000, category: "Cabello" },
+      { code: "4012", name: "Loción Capilar para el Cuero Cabelludo con Epilobio y Romero", size: "30 ml", price: 179000, category: "Cabello" },
+      { code: "4013", name: "Shampoo de Tea Tree, Manuca y Rosalina", size: "150 ml", price: 152000, category: "Cabello" },
+      { code: "4014", name: "Serum reparador capilar con Nuez verde y Camelina", size: "75 ml", price: 119000, category: "Cabello" },
+
+      // Dermo-cosmético: Cuerpo
+      { code: "3007", name: "Care & Repair Oil", size: "25 ml", price: 149000, category: "Cuerpo" },
+      { code: "3513", name: "Alpencreme", size: "50 g", price: 129000, category: "Cuerpo" },
+      { code: "4102", name: "Línea Baby - Crema Dermoprotectora", size: "60 g", price: 81000, category: "Cuerpo" },
+      { code: "4103", name: "Línea Baby - Shampoo y Baño Cremoso", size: "125 g", price: 85000, category: "Cuerpo" },
+      { code: "4110", name: "Aceite Esencial de Tea Tree, Manuca y Rosalina", size: "10 ml", price: 176000, category: "Cuerpo" },
+      { code: "4111", name: "Crema de Tea Tree, Manuca y Rosalina", size: "60 g", price: 159000, category: "Cuerpo" },
+      { code: "5560", name: "Crema de Tea Tree, Manuca y Rosalina", size: "25 g", price: 81000, category: "Cuerpo" },
+      { code: "4114", name: "Crema de Caléndula", size: "100 g", price: 191000, category: "Cuerpo" },
+      { code: "5556", name: "Crema de Caléndula", size: "25 g", price: 64000, category: "Cuerpo" },
+      { code: "4117", name: "Lamelloderm - Crema con Cardiospermum y Regaliz", size: "30 g", price: 137000, category: "Cuerpo" },
+      { code: "4121", name: "Crema de Lavanda", size: "60 g", price: 137000, category: "Cuerpo" },
+      { code: "5555", name: "Crema de Lavanda", size: "25 g", price: 70000, category: "Cuerpo" },
+      { code: "4122", name: "Crema Blanqueadora de Jackfruit", size: "25 g", price: 129000, category: "Cuerpo" },
+      { code: "4138", name: "Espuma de Baño con Algas Marinas y té verde", size: "250 ml", price: 208000, category: "Cuerpo" },
+      { code: "4148", name: "Exfoliante Detox - (Detox Gel)", size: "150 g", price: 179000, category: "Cuerpo" },
+      { code: "4149", name: "Loción Modeladora - (Shaping Fluid)", size: "100 g", price: 205000, category: "Cuerpo" },
+      { code: "4150", name: "Loción Reafirmante - (Lifting Fluid)", size: "75 g", price: 184000, category: "Cuerpo" },
+      { code: "4206", name: "Antitranspirante de Malva", size: "50 g", price: 89000, category: "Cuerpo" },
+      { code: "4213", name: "Espuma de Baño con Miel, Leche y Arroz", size: "250 ml", price: 208000, category: "Cuerpo" },
+      { code: "4214", name: "Loción Cremosa Corporal de Almendras", size: "250 ml", price: 166000, category: "Cuerpo" },
+      { code: "4221", name: "Body Butter de Sándalo", size: "110 g", price: 118000, category: "Cuerpo" },
+      { code: "4304", name: "Antitranspirante de Edelweiss", size: "50 g", price: 89000, category: "Cuerpo" },
+      { code: "4313", name: "Insect Spray - Repelente de Insectos", size: "75 ml", price: 112000, category: "Cuerpo" },
+
+      // Rostro
+      { code: "4640", name: "Gel Purificante de Sauce Blanco y Moambe Amarillo", size: "25 g", price: 103000, category: "Rostro" },
+      { code: "4642", name: "Tónico astringente de Sauce Blanco y Hamamelis", size: "125 ml", price: 154000, category: "Rostro" },
+      { code: "4643", name: "Gel limpiador de Sauce Blanco y Tea Tree", size: "125 g", price: 154000, category: "Rostro" },
+      { code: "4664", name: "Men Care 2 en 1 - Gel cremoso Facial", size: "55 g", price: 114000, category: "Rostro" },
+      { code: "4670", name: "Crema para Labios de Caléndula y Prunella", size: "10 g", price: 67000, category: "Rostro" },
+      { code: "4692", name: "Sun Care FPS 30 - Protector Solar Facial", size: "25 g", price: 127000, category: "Rostro" },
+      { code: "4693", name: "Gel de Limpieza - Edelweiss / Alpenrose", size: "100 g", price: 194000, category: "Rostro" },
+      { code: "4694", name: "Desmaquillante - Edelweiss / Alpenrose", size: "150 ml", price: 205000, category: "Rostro" },
+      { code: "4695", name: "Crema de Día - Edelweiss / Alpenrose", size: "50 g", price: 233000, category: "Rostro" },
+      { code: "4696", name: "Crema de Noche - Edelweiss / Alpenrose", size: "50 g", price: 233000, category: "Rostro" },
+      { code: "4697", name: "Crema 24 horas - Edelweiss / Alpenrose", size: "50 g", price: 261000, category: "Rostro" },
+      { code: "4698", name: "Serum - Edelweiss / Alpenrose", size: "30 g", price: 278000, category: "Rostro" },
+      { code: "4699", name: "Crema de contorno Ojos - Edelweiss / Alpenrose", size: "30 g", price: 278000, category: "Rostro" },
+
+      // Manos, piernas y pies
+      { code: "3512", name: "Venen Gel", size: "60 g", price: 156000, category: "Manos, piernas y pies" },
+      { code: "4701", name: "Crema de Manzanilla para Manos", size: "100 g", price: 137000, category: "Manos, piernas y pies" },
+      { code: "5557", name: "Crema de Manzanilla para Manos", size: "25 g", price: 47000, category: "Manos, piernas y pies" },
+      { code: "4702", name: "Serum para Manos con Peonía y Gayuba", size: "25 g", price: 133000, category: "Manos, piernas y pies" },
+      { code: "4753", name: "Pedicream - Crema para Pies", size: "96 g", price: 121000, category: "Manos, piernas y pies" },
+      { code: "5559", name: "Pedicream - Crema para Pies", size: "25 g", price: 47000, category: "Manos, piernas y pies" },
+      { code: "4754", name: "Pedibalm - Loción para Piernas", size: "150 g", price: 141000, category: "Manos, piernas y pies" },
+      { code: "4756", name: "Pedibon - Desodorante para Pies", size: "75 ml", price: 112000, category: "Manos, piernas y pies" },
+      { code: "4757", name: "Spray de Tea Tree, Manuca y Rosalina", size: "75 ml", price: 137000, category: "Manos, piernas y pies" },
+      { code: "4759", name: "Pedibath - Baño para Pies", size: "125 g", price: 181000, category: "Manos, piernas y pies" },
+
+      // Difusores
+      { code: "5900", name: "Difusor - Pebble", size: "-", price: 121000, category: "Difusores" },
+      { code: "5901", name: "Difusor - Soft Cylinder", size: "55 ml", price: 176000, category: "Difusores" },
+      { code: "5902", name: "Difusor - Ceramic Mist", size: "100 ml", price: 249000, category: "Difusores" },
+      { code: "5903", name: "Difusor - Full Moon", size: "200 ml", price: 256000, category: "Difusores" },
+
+      // Sets sugeridos (15% desc.)
+      { code: "P260001", name: "Set: El Placer de Respirar Libremente", size: "Set (15% desc.)", price: 366000, category: "Sets sugeridos" },
+      { code: "P260002", name: "Set: Introducción a la Aromaterapia", size: "Set (15% desc.)", price: 452000, category: "Sets sugeridos" },
+      { code: "P260003", name: "Set: Cuidado de Pies y Piernas", size: "Set (15% desc.)", price: 255000, category: "Sets sugeridos" },
+      { code: "P260004", name: "Set: Una Vida Sin Estrés", size: "Set (15% desc.)", price: 397000, category: "Sets sugeridos" },
+      { code: "P260005", name: "Set: Cuidados del Movimiento", size: "Set (15% desc.)", price: 309000, category: "Sets sugeridos" },
+      { code: "P260006", name: "Set: Primeros Auxilios de la Naturaleza", size: "Set (15% desc.)", price: 355000, category: "Sets sugeridos" },
+      { code: "P260007", name: "Set: Cuidado de los Niños", size: "Set (15% desc.)", price: 371000, category: "Sets sugeridos" },
+      { code: "P260008", name: "Set: Cuidado Básico de Limpieza", size: "Set (15% desc.)", price: 599000, category: "Sets sugeridos" },
+      { code: "P260009", name: "Set: Amor en Pareja", size: "Set (15% desc.)", price: 277000, category: "Sets sugeridos" },
+      { code: "P260010", name: "Set: Introducción a una Vida Saludable", size: "Set (15% desc.)", price: 322000, category: "Sets sugeridos" },
+      { code: "P260011", name: "Set: Cuidado del Bebé", size: "Set (15% desc.)", price: 282000, category: "Sets sugeridos" },
+      { code: "P260012", name: "Set: Spa de Manos", size: "Set (15% desc.)", price: 381000, category: "Sets sugeridos" }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const clearBtn = document.getElementById("clearBtn");
+    const catalogGrid = document.getElementById("catalogGrid");
+    const resultSummary = document.getElementById("resultSummary");
+    const totalCountBadge = document.getElementById("totalCountBadge");
+    const cartBar = document.getElementById("cartBar");
+    const cartTotal = document.getElementById("cartTotal");
+    const cartSummary = document.getElementById("cartSummary");
+    const clearCartBtn = document.getElementById("clearCartBtn");
+
+    let selectedItems = [];
+
+    function formatPrice(num) {
+      return "$ " + num.toLocaleString("es-CO");
+    }
+
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function populateCategories() {
+      const categories = [...new Set(PRODUCTOS.map((p) => p.category))];
+      categories.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        categorySelect.appendChild(opt);
+      });
+    }
+
+    function renderCatalog() {
+      const query = normalizeText(searchInput.value.trim());
+      const selectedCat = categorySelect.value;
+
+      const filtered = PRODUCTOS.filter((item) => {
+        const matchCat = selectedCat === "ALL" || item.category === selectedCat;
+        if (!matchCat) return false;
+        if (!query) return true;
+
+        const haystack = normalizeText(
+          `${item.code} ${item.name} ${item.size} ${item.category}`
+        );
+        return query.split(/\s+/).every((word) => haystack.includes(word));
+      });
+
+      totalCountBadge.textContent = `${PRODUCTOS.length} productos`;
+      resultSummary.textContent =
+        filtered.length === PRODUCTOS.length
+          ? `Mostrando los ${filtered.length} productos`
+          : `Encontrados: ${filtered.length} de ${PRODUCTOS.length}`;
+
+      if (filtered.length === 0) {
+        catalogGrid.innerHTML = `<div class="empty">No se encontraron productos con ese filtro.</div>`;
+        return;
+      }
+
+      catalogGrid.innerHTML = filtered
+        .map(
+          (item) => `
+          <article class="item">
+            <div>
+              <div class="item-top">
+                <span class="code">#${item.code}</span>
+                <span>${item.category}</span>
+              </div>
+              <div class="name">${item.name}</div>
+              <div class="meta">Cont. Neto: ${item.size}</div>
+            </div>
+            <div class="item-bottom">
+              <span class="price">${formatPrice(item.price)}</span>
+              <button class="btn btn-primary add-btn" type="button" onclick="addItem('${item.code}')">
+                + Sumar
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    function addItem(code) {
+      const prod = PRODUCTOS.find((p) => p.code === code);
+      if (!prod) return;
+      selectedItems.push(prod);
+      renderCart();
+    }
+
+    function renderCart() {
+      if (selectedItems.length === 0) {
+        cartBar.classList.remove("visible");
+        return;
+      }
+      cartBar.classList.add("visible");
+      const total = selectedItems.reduce((acc, item) => acc + item.price, 0);
+      cartTotal.textContent = `${formatPrice(total)} (${selectedItems.length} prod.)`;
+      cartSummary.textContent = selectedItems
+        .map((i) => `${i.name} (${i.size})`)
+        .join(" · ");
+    }
+
+    searchInput.addEventListener("input", renderCatalog);
+    categorySelect.addEventListener("change", renderCatalog);
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      categorySelect.value = "ALL";
+      renderCatalog();
+      searchInput.focus();
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        searchInput.value = "";
+        renderCatalog();
+      }
+    });
+
+    clearCartBtn.addEventListener("click", () => {
+      selectedItems = [];
+      renderCart();
+    });
+
+    populateCategories();
+    renderCatalog();
+  </script>
+</body>
+</html>
